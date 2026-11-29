@@ -140,6 +140,7 @@ function sincronizarPDF() {
   const started=Date.now(),clock=reloj(),result={at:new Date().toISOString(),updated:[],pending:[],complete:[]};let count=0;
   limiteEjecucion=started+PCU.budgetMs;
   try {
+    if(inicio>='2026-11-29'&&sincronizarBalanceTemporada(props,result,started))return;
     const feed=jsonSitio('/api/serie65'),daily=jsonSitio('/api/serie65/daily'),gs=daily.games||feed.games;
     for(const day of [fechaMas(inicio,1)]) {
       const selected=gs.filter(g=>g.date===day&&!noCelebrado(g));
