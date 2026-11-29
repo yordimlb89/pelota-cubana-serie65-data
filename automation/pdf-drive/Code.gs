@@ -142,6 +142,7 @@ function sincronizarPDF() {
   try {
     if(inicio>='2026-11-29'&&sincronizarBalanceTemporada(props,result,started))return;
     const feed=jsonSitio('/api/serie65'),daily=jsonSitio('/api/serie65/daily'),gs=daily.games||feed.games;
+    if(props.getProperty('PCU_BALANCE65_COMPLETE')==='1'&&!gs.some(g=>g.date===fechaMas(inicio,1)&&!noCelebrado(g))) {props.setProperty('PCU_CIERRE_'+inicio,'1');return;}
     for(const day of [fechaMas(inicio,1)]) {
       const selected=gs.filter(g=>g.date===day&&!noCelebrado(g));
       if(!selected.length||jornadaIniciada(selected,day,clock))continue;
