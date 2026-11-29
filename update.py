@@ -129,6 +129,9 @@ reviewed_results={
 }
 reviewed_results.update({321:('CFG','ART',[8,4]),325:('GTM','SSP',[3,5]),326:('SCU','CAV',[7,6]),335:('HOL','CMG',[10,6]),336:('GRA','LTU',[13,14])})
 reviewed_results.update({334:('SCU','CAV',[2,3]),337:('ART','CFG',[5,0]),338:('IND','MTZ',[1,8]),339:('MAY','IJV',[8,2]),340:('VCL','PRI',[3,4]),341:('SSP','GTM',[8,2]),342:('CAV','SCU',[19,3]),343:('CMG','HOL',[16,10]),344:('LTU','GRA',[7,4])})
+# PARTE No 46: printed 346-353 map to web IDs 345-352 by date and teams.
+reviewed_results.update({345:('ART','CFG',[5,12]),346:('IND','MTZ',[13,7]),347:('MAY','IJV',[11,4]),348:('VCL','PRI',[4,5]),349:('SSP','GTM',[11,0]),350:('CAV','SCU',[8,0]),351:('CMG','HOL',[5,4]),352:('LTU','GRA',[7,8])})
+reviewed_nov29=set(range(345,353))
 reviewed_nov28={334,337,338,339,340,341,342,343,344}
 reviewed_nov27={321,325,326,335,336}
 for game in games:
@@ -138,8 +141,8 @@ for game in games:
  if (game['away'],game['home'])!=(away,home) or (game.get('score') is not None and game['score']!=score):
   failed('reviewed-game-'+str(game['number']),ValueError('Teams or score conflict with verified bulletin'))
   continue
- date='2026-11-28' if game['number'] in reviewed_nov28 else '2026-11-27' if game['number'] in reviewed_nov27 else '2026-11-26'
- source='Parte No 45 / 28 Nov 2026 (printed 343=official334,344=343,345=344)' if game['number'] in reviewed_nov28 else 'Parte No 44 / 27 Nov 2026' if game['number'] in reviewed_nov27 else 'Parte No 43 / 26 Nov 2026'
+ date='2026-11-29' if game['number'] in reviewed_nov29 else '2026-11-28' if game['number'] in reviewed_nov28 else '2026-11-27' if game['number'] in reviewed_nov27 else '2026-11-26'
+ source='Parte No 46 / 29 Nov 2026 (printed 346-353=web345-352; matched by teams/date)' if game['number'] in reviewed_nov29 else 'Parte No 45 / 28 Nov 2026 (printed 343=official334,344=343,345=344)' if game['number'] in reviewed_nov28 else 'Parte No 44 / 27 Nov 2026' if game['number'] in reviewed_nov27 else 'Parte No 43 / 26 Nov 2026'
  game.update(score=score[:],date=date,time='',reportId=uid('game:'+str(game['number'])),reviewedResultSource=source)
 jobs=[('team-'+code,'estadisticas/estadisticas?eq='+code+'&tipo=1&tab=0') for code in TEAMS]+[('standings','estadisticas/Posiciones.aspx'),('bat','estadisticas/estadisticas?eq=snb&tab=0&tipo=1')]
 docs={};individual=[];stale_teams=[]
