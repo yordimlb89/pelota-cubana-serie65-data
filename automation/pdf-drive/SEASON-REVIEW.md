@@ -24,5 +24,10 @@ Balance de cada equipo, anuario, matrices por zona, visitas por ronda, resultado
 
 Las previas y notas de playoffs requieren calendario y fuentes de postemporada confirmados. No se inventan cruces ni se reutilizan números de la regular como nuevas identidades. El trabajo actual prepara el cierre de la regular; no activa un calendario de playoffs aún no publicado.
 
+## Instalación verificada el 29 de noviembre
 
-Installed 2026-11-29 in the existing Apps Script project: Code.gs plus SeasonReview.gs concatenated in the editor. Read-back after reload matched all 16563 characters; the existing single time-based sincronizarPDF trigger remains. Do not paste SeasonReview.gs a second time into that installed combined file.
+La versión nueva quedó guardada en el proyecto Apps Script existente, concatenando Code.gs y SeasonReview.gs en su archivo Code.gs. La lectura después de recargar coincidió con los 16.734 caracteres previstos. Continúa un solo disparador temporal `sincronizarPDF`; no se agregó un agente ni otro temporizador. La primera entrega final sigue bloqueada por las condiciones deportivas anteriores.
+
+Pruebas: 32 pruebas específicas de balances/subseries/selecciones; 17 PDF borrador revisados por estructura, marcación en todas sus páginas y límites de texto. El chequeo TypeScript global conserva errores anteriores en invierno (`app/api/winter` y `lib/winter-postseason.ts`), ajenos a esta entrega; no reportó errores en los archivos nuevos.
+
+La instalación utiliza un solo Code.gs concatenado. No añadir SeasonReview.gs dos veces. Si los 17 balances están verificados y no existen juegos para el día siguiente, también se cierra el turno de comprobación actual.
