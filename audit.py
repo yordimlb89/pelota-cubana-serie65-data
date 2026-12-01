@@ -31,11 +31,15 @@ def audit_payload(data):
  seen=set()
  for g in finished:
   assert g['id'] not in seen,'Duplicate calendar game';seen.add(g['id'])
-  for team in (g['away'],g['home']):team_games[team]+=1
+  regular=int(g.get('number',0))<=352 and g.get('phase')!='postseason'
+  if regular:
+   for team in (g['away'],g['home']):team_games[team]+=1
   r=data['reports'].get(g.get('reportId'))
   if not r:missing.append(g['id']);continue
   try:rows=validate_box(g,r['structured'])
   except (AssertionError,ValueError,KeyError) as exc:invalid.append({'game':g['id'],'error':str(exc)});continue
+  # Validate every final, but compare regular cumulative tables only to regular games.
+  if not regular:continue
   for team in (g['away'],g['home']):covered[team]+=1
   for k,v in rows.items():
    names[k]=v['name']
