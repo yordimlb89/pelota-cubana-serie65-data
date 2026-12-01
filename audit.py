@@ -31,15 +31,11 @@ def audit_payload(data):
  seen=set()
  for g in finished:
   assert g['id'] not in seen,'Duplicate calendar game';seen.add(g['id'])
-  regular=int(g.get('number',0))<=352 and g.get('phase')!='postseason'
-  if regular:
-   for team in (g['away'],g['home']):team_games[team]+=1
+  for team in (g['away'],g['home']):team_games[team]+=1
   r=data['reports'].get(g.get('reportId'))
   if not r:missing.append(g['id']);continue
   try:rows=validate_box(g,r['structured'])
   except (AssertionError,ValueError,KeyError) as exc:invalid.append({'game':g['id'],'error':str(exc)});continue
-  # Validate every final, but compare regular cumulative tables only to regular games.
-  if not regular:continue
   for team in (g['away'],g['home']):covered[team]+=1
   for k,v in rows.items():
    names[k]=v['name']
@@ -55,7 +51,7 @@ def audit_payload(data):
   if not a and not any(b.get(f,0) for f in BAT):continue
   diff={f:{'individual':a.get(f),'boxscores':b.get(f,0)} for f in BAT if a.get(f)!=b.get(f,0)}
   if diff:differences.append({'team':team,'name':a.get('name',names.get(k,k[1])),'fields':diff})
- result={'finishedGames':len(finished),'validatedBoxscores':len(finished)-len(missing)-len(invalid),'pendingGames':missing,'invalidGames':invalid,'differences':differences,'inconsistentTeams':sorted({d['team'] for d in differences}),'teamGames':dict(team_games),'checkedAt':data['snapshot']['updatedAt']}
+ result={'cumulativeScope':'regular-and-postseason' if any(int(g.get('number',0))>352 for g in finished) else 'regular','finishedGames':len(finished),'validatedBoxscores':len(finished)-len(missing)-len(invalid),'pendingGames':missing,'invalidGames':invalid,'differences':differences,'inconsistentTeams':sorted({d['team'] for d in differences}),'teamGames':dict(team_games),'checkedAt':data['snapshot']['updatedAt']}
  return result
 
 def apply_audit(data):
