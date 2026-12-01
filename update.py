@@ -220,6 +220,14 @@ people=sorted({r[0] for t in merged for r in t['rows']})
 players=[{'id':'p'+hashlib.sha256(('snb-person:'+norm(name)).encode()).hexdigest()[:20],'name':name,'sourceName':name,'refs':[uid('individual')]} for name in people]
 snapshot={'edition':65,'season':'2026–2027','updatedAt':NOW,'source':BASE+'general/calendario','supplementarySource':BASE+'descargar_Info','games':games,'teams':TEAMS,'completed':len(boxes),'players':len(players)}
 payload={'schema':1,'snapshot':snapshot,'records':records,'reports':reports,'players':players,'sources':[{'url':BASE+'general/calendario','checkedAt':NOW},{'url':BASE+'descargar_Info','checkedAt':NOW,'documents':document_links}]}
+# General HTML cumulative tables include playoff appearances once postseason starts.
+payload['cumulativeScope']='regular-and-postseason' if any(g['number']>352 and g.get('score') is not None for g in games) else 'regular'
+if payload['cumulativeScope']=='regular-and-postseason':
+ for record in records:
+  if record['kind']=='Estadísticas':
+   record['phase']='General'
+   reports[record['id']]['coverage']='Serie 65 · Fase regular y postemporada, acumulado general. No sumar nuevamente los boxscores.'
+   reports[record['id']]['cumulativeScope']='regular-and-postseason'
 assert len({r['id'] for r in records})==len(records)
 for report in reports.values():
  for t in report['structured']:
