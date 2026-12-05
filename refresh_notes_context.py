@@ -165,6 +165,8 @@ def refreshed_game(raw, g, feed, prior):
   expected=official.get((h['inning'],h['side']))
   status='unknown' if expected is None else 'missing-summary' if h['runs'] is None else 'match' if h['runs']==expected else 'conflict'
   comparisons.append({'inning':h['inning'],'side':h['side'],'narrativeRuns':h['runs'],'scoreboardRuns':expected,'status':status})
+ if any(h['status']=='conflict' for h in comparisons):issues.append('scoreboard-half-mismatch')
+ if official and set(official)!={(h['inning'],h['side']) for h in plays}:issues.append('scoreboard-half-missing')
  result['narrativeAudit']={'version':1,'halves':comparisons,'scoreboardComplete':bool(line.get('complete')),'derivedContextValid':'contextError' not in result}
  return result
 
