@@ -21,7 +21,7 @@ class RefreshTest(unittest.TestCase):
  def test_missing_summary_not_filled_from_scoreboard(self):
   r=self.result();h=r['narrativeAudit']['halves'][0];self.assertIsNone(h['narrativeRuns']);self.assertEqual(h['scoreboardRuns'],1);self.assertEqual(h['status'],'missing-summary')
  def test_conflict_preserves_both_sources(self):
-  self.plays[0]['runs']=4;r=self.result();h=r['narrativeAudit']['halves'][0];self.assertEqual(h['status'],'conflict');self.assertEqual(h['narrativeRuns'],4);self.assertEqual(h['scoreboardRuns'],1)
+  self.plays[0]['runs']=4;r=self.result();h=r['narrativeAudit']['halves'][0];self.assertEqual(h['status'],'conflict');self.assertEqual(h['narrativeRuns'],4);self.assertEqual(h['scoreboardRuns'],1);self.assertIn('scoreboard-half-mismatch',r['playByPlayIssues'])
  def test_valid_recheck_replaces_derived_values(self):
   r=self.result(parse={'firstScoringTeam':'IJV'},line=self.prior['lineScore']);self.assertEqual(r['firstScoringTeam'],'IJV');self.assertNotIn('contextError',r);self.assertNotIn('lineScoreError',r)
  def test_fingerprint_and_raw_events_preserved(self):
