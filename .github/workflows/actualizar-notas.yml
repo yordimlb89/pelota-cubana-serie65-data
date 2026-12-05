@@ -13,6 +13,7 @@ on:
       - '.github/workflows/actualizar-notas.yml'
       - 'refresh_game_notes.py'
       - 'refresh_notes_context.py'
+      - 'test_narrative_refresh.py'
 permissions:
   contents: write
 concurrency:
@@ -31,6 +32,8 @@ jobs:
           python-version: '3.12'
       - name: Preparar lector del marcador oficial
         run: python -m pip install lxml
+      - name: Verificar integridad del relato y marcador
+        run: python -m unittest -v test_narrative_refresh.py
       - name: Recuperar contexto de los juegos
         continue-on-error: true
         run: python -u refresh_notes_context.py
