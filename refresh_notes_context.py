@@ -138,21 +138,44 @@ def extract_line_score(raw,g):
  assert [(h['inning']-1)*2+h['side']for h in halves]==list(range(len(halves))),'Noncontiguous played halves'
  return {'source':'official-scoreboard','url':g['source'],'sourceSha256':hashlib.sha256(raw.encode()).hexdigest(),'date':g['date'],'away':g['away'],'home':g['home'],'score':g['score'],'innings':list(range(1,len(away)+1)),'awayRuns':away,'homeRuns':home,'halves':halves,'verifiedCopies':len(copies),'originalCells':literal,'complete':True}
 
+# A new incomplete source must not retain calculations from an older narrative.
+DERIVED_CONTEXT = ('firstScoringTeam','inningsComplete','innings','reached','onbaseComplete')
+def refreshed_game(raw, g, feed, prior):
+ plays=play_by_play(raw,g)
+ same=all(prior.get(k)==g.get(k) for k in ('number','date','away','home','score'))
+ result=prior.copy() if same else {}
+ result.update({k:g[k] for k in ('number','date','away','home','score','source')})
+ for key in DERIVED_CONTEXT:result.pop(key,None)
+ try:
+  result.update(parse(raw,g,feed));result.pop('contextError',None)
+ except AssertionError as e:result['contextError']=str(e)
+ try:
+  result['lineScore']=extract_line_score(raw,g);result.pop('lineScoreError',None)
+ except AssertionError as e:
+  # The prior independent, verified scoreboard is still evidence for the same game.
+  if not (same and prior.get('lineScore',{}).get('complete')):result.pop('lineScore',None)
+  result['lineScoreError']=str(e)
+ issues=narrative_issues(plays,g)
+ result.update(playByPlay=plays,playByPlayIssues=issues,verifiedAt=datetime.datetime.now(datetime.timezone.utc).isoformat())
+ result['sourceSha256']=hashlib.sha256(raw.encode()).hexdigest()
+ line=result.get('lineScore') or {}
+ official={(h['inning'],h['side']):h['runs'] for h in line.get('halves',[])}
+ comparisons=[]
+ for h in plays:
+  expected=official.get((h['inning'],h['side']))
+  status='unknown' if expected is None else 'missing-summary' if h['runs'] is None else 'match' if h['runs']==expected else 'conflict'
+  comparisons.append({'inning':h['inning'],'side':h['side'],'narrativeRuns':h['runs'],'scoreboardRuns':expected,'status':status})
+ result['narrativeAudit']={'version':1,'halves':comparisons,'scoreboardComplete':bool(line.get('complete')),'derivedContextValid':'contextError' not in result}
+ return result
+
 def main():
  feed=json.loads(get(FEED));feed=feed.get('feed',feed)
  old=json.loads(OUT.read_text()) if OUT.exists() else {'schema':1,'edition':65,'games':{}}
- jobs=[g for g in feed['snapshot']['games'] if g.get('score') and len(g['score'])==2 and g['score'][0]!=g['score'][1] and g.get('reportId') and (str(g['number']) not in old['games'] or 'playByPlay' not in old['games'][str(g['number'])] or 'lineScore' not in old['games'][str(g['number'])] or old['games'][str(g['number'])].get('playByPlayIssues') or old['games'][str(g['number'])]['score']!=g['score'] or old['games'][str(g['number'])].get('date')!=g['date'] or g['date']>=(datetime.datetime.now(datetime.timezone.utc).date()-datetime.timedelta(days=3)).isoformat())]
+ jobs=[g for g in feed['snapshot']['games'] if g.get('score') and len(g['score'])==2 and g['score'][0]!=g['score'][1] and g.get('reportId') and (str(g['number']) not in old['games'] or 'playByPlay' not in old['games'][str(g['number'])] or 'lineScore' not in old['games'][str(g['number'])] or old['games'][str(g['number'])].get('narrativeAudit',{}).get('version')!=1 or old['games'][str(g['number'])].get('playByPlayIssues') or old['games'][str(g['number'])]['score']!=g['score'] or old['games'][str(g['number'])].get('date')!=g['date'] or g['date']>=(datetime.datetime.now(datetime.timezone.utc).date()-datetime.timedelta(days=3)).isoformat())]
  errors=[]
  def work(g):
-  raw=get(g['source']).decode('utf-8');plays=play_by_play(raw,g)
-  prior=old['games'].get(str(g['number']),{})
-  result=prior.copy() if all(prior.get(k)==g.get(k) for k in ['number','date','away','home','score']) else {k:g[k] for k in ['number','date','away','home','score','source']}
-  try:result.update(parse(raw,g,feed))
-  except AssertionError:pass
-  try:result['lineScore']=extract_line_score(raw,g);result.pop('lineScoreError',None)
-  except AssertionError as e:result.pop('lineScore',None);result['lineScoreError']=str(e)
-  issues=narrative_issues(plays,g)
-  result.update(playByPlay=plays,playByPlayIssues=issues,verifiedAt=datetime.datetime.now(datetime.timezone.utc).isoformat())
+  raw=get(g['source']).decode('utf-8')
+  result=refreshed_game(raw,g,feed,old['games'].get(str(g['number']),{}))
   return g,result
  def save():
   old['checkedAt']=datetime.datetime.now(datetime.timezone.utc).isoformat();old['failures']=errors;OUT.parent.mkdir(parents=True,exist_ok=True);tmp=OUT.with_suffix('.tmp');tmp.write_text(json.dumps(old,ensure_ascii=False,separators=(',',':'))+'\n');tmp.replace(OUT)
