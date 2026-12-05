@@ -14,6 +14,10 @@ El actualizador remoto ahora elimina las variables derivadas del relato anterior
 
 Siete pruebas nuevas cubren el descarte de cálculos desactualizados, la conservación del marcador independiente, el aislamiento de identidades, los resúmenes ausentes y las discrepancias. También pasaron las trece pruebas existentes del parser y del contexto. GitHub incorpora las siete pruebas en su workflow existente; no cambia el horario ni crea agentes.
 
+La comparación de los 353 relatos archivados contra sus marcadores por entradas detecta discrepancias en alguna media entrada en 63 juegos, todos ya incluidos entre los 71 con alertas. Se añaden señales explícitas para diferencias por entrada, además del control del resultado final. No se altera el texto original.
+
+Commits adicionales: c712945a7add149d58bd42ce5856f7880eb459e8 (regresión), a55fca32ad39f8381bdcb7b176ff70210074c174 (alertas por entrada).
+
 Commits: f0ee18b0bb261b3110cbcb28bdd54ab022cf5ec1 (pruebas), 92ca7b5059bd3abf84d658ef1282cc997a9e870f (lector), 6ae4097d8c003ce7d27806e77da71b1eec395cbb (workflow).
 
 ## Pendiente y límites
