@@ -132,6 +132,12 @@ reviewed_results.update({334:('SCU','CAV',[2,3]),337:('ART','CFG',[5,0]),338:('I
 # PARTE No 46: printed 346-353 map to web IDs 345-352 by date and teams.
 reviewed_results.update({345:('ART','CFG',[5,12]),346:('IND','MTZ',[13,7]),347:('MAY','IJV',[11,4]),348:('VCL','PRI',[4,5]),349:('SSP','GTM',[11,0]),350:('CAV','SCU',[8,0]),351:('CMG','HOL',[5,4]),352:('LTU','GRA',[7,8])})
 reviewed_results.update({353:('IND','PRI',[3,0]),354:('MAY','CFG',[4,8]),355:('GRA','LTU',[6,16]),356:('CAV','HOL',[1,5])})
+# Parte 57: the postponed third game has a different printed and calendar number.
+parte57=json.loads((ROOT/'reviewed/parte-57.json').read_text())
+final57=parte57['boxscore']['game']
+assert (final57['number'],final57['date'],final57['away'],final57['home'],final57['score'])==(2360,'2026-12-17','LTU','IND',[11,5])
+validate_box(final57,parte57['boxscore']['report']['structured'])
+reviewed_results[2360]=('LTU','IND',[11,5])
 reviewed_dec1=set(range(353,357))
 reviewed_nov29=set(range(345,353))
 reviewed_nov28={334,337,338,339,340,341,342,343,344}
@@ -145,8 +151,12 @@ for game in games:
   continue
  date='2026-12-01' if game['number'] in reviewed_dec1 else '2026-11-29' if game['number'] in reviewed_nov29 else '2026-11-28' if game['number'] in reviewed_nov28 else '2026-11-27' if game['number'] in reviewed_nov27 else '2026-11-26'
  source='Parte No 47 / 1 Dec 2026 (postseason)' if game['number'] in reviewed_dec1 else 'Parte No 46 / 29 Nov 2026 (printed 346-353=web345-352; matched by teams/date)' if game['number'] in reviewed_nov29 else 'Parte No 45 / 28 Nov 2026 (printed 343=official334,344=343,345=344)' if game['number'] in reviewed_nov28 else 'Parte No 44 / 27 Nov 2026' if game['number'] in reviewed_nov27 else 'Parte No 43 / 26 Nov 2026'
+ if game['number']==2360:
+  date=final57['date']
+  source='Parte No 57 / 17 Dec 2026 (373 = 2360) · '+final57['source']
+  game.update(phase='postseason',time='13:30',decisions=final57['decisions'],teams=final57['teams'],innings='9.0',status='final',verifiedFinal=True)
  if game['number'] in reviewed_dec1:game['phase']='postseason'
- game.update(score=score[:],date=date,time='',reportId=uid('game:'+str(game['number'])),reviewedResultSource=source)
+ game.update(score=score[:],date=date,time='13:30' if game['number']==2360 else '',reportId=uid('game:'+str(game['number'])),reviewedResultSource=source)
 jobs=[('team-'+code,'estadisticas/estadisticas?eq='+code+'&tipo=1&tab=0') for code in TEAMS]+[('standings','estadisticas/Posiciones.aspx'),('bat','estadisticas/estadisticas?eq=snb&tab=0&tipo=1')]
 docs={};individual=[];stale_teams=[]
 old_individual=previous_data.get('reports',{}).get(uid('individual'),{}).get('structured',[])
@@ -246,7 +256,10 @@ def checkpoint(final=False):
 checkpoint()
 for game,result,error in download_batch(box,finished):
  try:
-  if error is not None:raise error
+  if error is not None and game.get('number')==2360 and game.get('reviewedResultSource') and not previous_data.get('reports',{}).get(final57['reportId']):
+   failed(game['id']+'-refresh',error)
+   result=(game,parte57['boxscore']['report']['structured'])
+  elif error is not None:raise error
   g,ts=result
   assert ts and all(len(r)==len(t['columns']) for t in ts for r in t['rows']),'Invalid boxscore rows'
   rid=uid('game:'+str(g['number']))
