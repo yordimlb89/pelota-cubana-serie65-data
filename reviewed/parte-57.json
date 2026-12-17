@@ -1,0 +1,895 @@
+{
+  "file": "PARTE No 57.xls",
+  "sha256": "291301bedd4d8b3c4113b5955022f78aaa0f1ce6014637cceefa7e5e2f97674e",
+  "date": "2026-12-17",
+  "printedGameMapping": {
+    "373": 2360
+  },
+  "source": "PARTE No 57.xls",
+  "importedAt": "2026-12-17T23:03:12.334693+00:00",
+  "finalGames": [
+    2360
+  ],
+  "validatedBoxscores": 1,
+  "missingBoxscores": [],
+  "part": {
+    "number": 2360,
+    "printedNumber": 373,
+    "dayOrder": 1,
+    "date": "2026-12-17",
+    "subseries": 0,
+    "venue": "LATINOAMERICANO",
+    "attendance": 23521,
+    "minutes": 255,
+    "innings": "9",
+    "teams": {
+      "LTU": {
+        "runs": 11,
+        "hits": 13,
+        "errors": 2,
+        "hr": 2
+      },
+      "IND": {
+        "runs": 5,
+        "hits": 13,
+        "errors": 4,
+        "hr": 0
+      }
+    },
+    "status": "final"
+  },
+  "boxscore": {
+    "game": {
+      "id": "snb65-clasificatoria-2360",
+      "number": 2360,
+      "date": "2026-12-17",
+      "away": "LTU",
+      "home": "IND",
+      "awayName": "Las Tunas",
+      "homeName": "Industriales",
+      "score": [
+        11,
+        5
+      ],
+      "time": "13:30",
+      "venue": "Latinoamericano",
+      "reportId": "fa1045c01652deb49c45",
+      "source": "https://www.beisbolcubano.cu/estadisticas/BoxScore?idJuego=2360",
+      "phase": "postseason",
+      "status": "final",
+      "verifiedFinal": true,
+      "innings": "9.0",
+      "teams": {
+        "LTU": {
+          "runs": 11,
+          "hits": 13,
+          "errors": 2,
+          "hr": 2
+        },
+        "IND": {
+          "runs": 5,
+          "hits": 13,
+          "errors": 4,
+          "hr": 0
+        }
+      },
+      "decisions": {
+        "winner": {
+          "name": "Rodolfo Díaz Silva",
+          "team": "LTU"
+        },
+        "loser": {
+          "name": "Carlos Manuel Cuesta Hondares",
+          "team": "IND"
+        }
+      }
+    },
+    "record": {
+      "id": "fa1045c01652deb49c45",
+      "category": "nacional",
+      "edition": "65",
+      "kind": "Juegos",
+      "phase": "Post-Temp.",
+      "title": "Las Tunas vs. Industriales",
+      "pages": 0,
+      "updatedAt": "2026-12-17T23:03:12.334693+00:00",
+      "structured": true,
+      "groups": [
+        "Bateo",
+        "Pitcheo"
+      ],
+      "game": {
+        "teams": [
+          "Las Tunas",
+          "Industriales"
+        ],
+        "scores": [
+          "11",
+          "5"
+        ],
+        "date": "2026-12-17",
+        "number": "2360"
+      }
+    },
+    "report": {
+      "id": "fa1045c01652deb49c45",
+      "structured": [
+        {
+          "columns": [
+            "Nombre",
+            "VB",
+            "C",
+            "H",
+            "2B",
+            "3B",
+            "HR",
+            "CI",
+            "O",
+            "A",
+            "E"
+          ],
+          "rows": [
+            [
+              "CASTILLO BLAIR Héctor Luís - RF",
+              "6",
+              "2",
+              "1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "4",
+              "0",
+              "0"
+            ],
+            [
+              "RONDÓN PAVÓN Yudier - D",
+              "6",
+              "0",
+              "2",
+              "1",
+              "0",
+              "0",
+              "3",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "ALARCÓN TARDÍO Yosvany - C",
+              "6",
+              "2",
+              "2",
+              "0",
+              "0",
+              "0",
+              "0",
+              "3",
+              "1",
+              "0"
+            ],
+            [
+              "QUINTERO CHÁVEZ Henry - 3B",
+              "5",
+              "3",
+              "2",
+              "0",
+              "0",
+              "2",
+              "3",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "ALARCÓN TARDÍO Yordanys - 1B",
+              "5",
+              "1",
+              "1",
+              "1",
+              "0",
+              "0",
+              "2",
+              "6",
+              "1",
+              "1"
+            ],
+            [
+              "BALDOQUÍN MARTÍNEZ Jean Lucas - 2B",
+              "4",
+              "1",
+              "1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "3",
+              "0",
+              "0"
+            ],
+            [
+              "IZAGUIRRE SANTOYA Yassel Conrado - LF",
+              "2",
+              "1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "2",
+              "0",
+              "0"
+            ],
+            [
+              "PÉREZ HEMMINGES Luís Antonio - SS",
+              "4",
+              "0",
+              "1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "LARDUERT DOMÍNGUEZ Yuniesky - CF",
+              "4",
+              "1",
+              "3",
+              "1",
+              "0",
+              "0",
+              "3",
+              "4",
+              "0",
+              "0"
+            ],
+            [
+              "REYES MACEO Andier - P",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "DÍAZ SILVA Rodolfo - P",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "LUACES LEMES Danny Orlando - (1)",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "JOSEPH ACOSTA Leonardo - CF",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "2",
+              "0",
+              "0"
+            ],
+            [
+              "VELÁZQUEZ TAMARGO Eldi Jines - P",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "CIVIL JR. HIDALGO Alberto Pablo - P",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          ],
+          "group": "Bateo",
+          "label": "LTU"
+        },
+        {
+          "columns": [
+            "Nombre",
+            "VB",
+            "C",
+            "H",
+            "2B",
+            "3B",
+            "HR",
+            "CI",
+            "O",
+            "A",
+            "E"
+          ],
+          "rows": [
+            [
+              "TOMAS BACALLAO Roque Tomas - RF",
+              "3",
+              "1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "3",
+              "0",
+              "0"
+            ],
+            [
+              "HECHAVARRÍA RODES Ángel Alfredo - 3B",
+              "4",
+              "0",
+              "1",
+              "0",
+              "0",
+              "0",
+              "1",
+              "1",
+              "6",
+              "0"
+            ],
+            [
+              "TOMÁS BACALLAO Yasmani - 1B",
+              "4",
+              "0",
+              "1",
+              "1",
+              "0",
+              "0",
+              "0",
+              "6",
+              "2",
+              "1"
+            ],
+            [
+              "GONZÁLEZ BAÑOS Brayan Javier - C",
+              "3",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "6",
+              "0",
+              "1"
+            ],
+            [
+              "SANTOYA ZULUETA Yasiel - D",
+              "2",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "HECHAVARRÍA CALVO Ariel - LF",
+              "5",
+              "2",
+              "3",
+              "0",
+              "0",
+              "0",
+              "0",
+              "2",
+              "0",
+              "0"
+            ],
+            [
+              "PEÑALVER DARCOURT Yosvani - CF,1B",
+              "4",
+              "1",
+              "3",
+              "0",
+              "0",
+              "0",
+              "0",
+              "5",
+              "0",
+              "0"
+            ],
+            [
+              "ÁLVAREZ CÁRDENAS Roberto - SS,CF",
+              "4",
+              "1",
+              "2",
+              "0",
+              "0",
+              "0",
+              "1",
+              "1",
+              "3",
+              "2"
+            ],
+            [
+              "NIETO YANES Carlos Alberto - 2B",
+              "4",
+              "0",
+              "2",
+              "0",
+              "0",
+              "0",
+              "0",
+              "2",
+              "3",
+              "0"
+            ],
+            [
+              "CUESTA HONDARES Carlos Manuel - P",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "PLUMAS PORTOMEÑE Lee Andy - P",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "PÉREZ MOREJÓN José Ernesto - P",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "ROQUE GONZÁLEZ Pedro Daniel - (a),D",
+              "2",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "HERNÁNDEZ BRUCES Pavel - P",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "GARCÍA ESCUDERO Remi - P",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "GUTIÉRREZ GARCÍA Giandy - P",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "DE ARMAS TÉLLEZ Andy - SS",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "LA O SÁNCHEZ Yoangel - (b),D",
+              "1",
+              "0",
+              "1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          ],
+          "group": "Bateo",
+          "label": "IND"
+        },
+        {
+          "columns": [
+            "Nombre",
+            "VB",
+            "H",
+            "C",
+            "CL",
+            "SO",
+            "BB",
+            "BI",
+            "WP",
+            "DB",
+            "BK",
+            "INN"
+          ],
+          "rows": [
+            [
+              "REYES MACEO Andier",
+              "11",
+              "3",
+              "2",
+              "2",
+              "0",
+              "5",
+              "0",
+              "2",
+              "0",
+              "0",
+              "3.1"
+            ],
+            [
+              "DÍAZ SILVA Rodolfo",
+              "18",
+              "8",
+              "3",
+              "3",
+              "1",
+              "1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "3.2"
+            ],
+            [
+              "VELÁZQUEZ TAMARGO Eldi Jines",
+              "1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.2"
+            ],
+            [
+              "CIVIL JR. HIDALGO Alberto Pablo",
+              "6",
+              "2",
+              "0",
+              "0",
+              "2",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1.1"
+            ]
+          ],
+          "group": "Pitcheo",
+          "label": "LTU"
+        },
+        {
+          "columns": [
+            "Nombre",
+            "VB",
+            "H",
+            "C",
+            "CL",
+            "SO",
+            "BB",
+            "BI",
+            "WP",
+            "DB",
+            "BK",
+            "INN"
+          ],
+          "rows": [
+            [
+              "CUESTA HONDARES Carlos Manuel",
+              "10",
+              "5",
+              "5",
+              "2",
+              "0",
+              "1",
+              "0",
+              "1",
+              "0",
+              "0",
+              "1.0"
+            ],
+            [
+              "PLUMAS PORTOMEÑE Lee Andy",
+              "12",
+              "2",
+              "1",
+              "0",
+              "1",
+              "1",
+              "0",
+              "0",
+              "1",
+              "0",
+              "3.0"
+            ],
+            [
+              "PÉREZ MOREJÓN José Ernesto",
+              "5",
+              "1",
+              "0",
+              "0",
+              "2",
+              "0",
+              "0",
+              "1",
+              "0",
+              "0",
+              "1.2"
+            ],
+            [
+              "HERNÁNDEZ BRUCES Pavel",
+              "7",
+              "3",
+              "3",
+              "3",
+              "1",
+              "2",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1.1"
+            ],
+            [
+              "GARCÍA ESCUDERO Remi",
+              "3",
+              "1",
+              "1",
+              "1",
+              "0",
+              "2",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.2"
+            ],
+            [
+              "GUTIÉRREZ GARCÍA Giandy",
+              "5",
+              "1",
+              "1",
+              "1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1.1"
+            ]
+          ],
+          "group": "Pitcheo",
+          "label": "IND"
+        }
+      ],
+      "updatedAt": "2026-12-17T23:03:12.334693+00:00",
+      "source": "https://www.beisbolcubano.cu/estadisticas/BoxScore?idJuego=2360",
+      "coverage": "Final nacional · Juego 3 · Parte 57 y boxscore 2360"
+    }
+  },
+  "pitches": [
+    {
+      "gameNumber": 2360,
+      "team": "LTU",
+      "name": "Alberto Pablo Civil Jr. Hidalgo",
+      "rawName": "Alberto Pablo Civil Jr. Hidalgo",
+      "number": 23,
+      "date": "2026-12-17",
+      "pitches": 21,
+      "decision": ""
+    },
+    {
+      "gameNumber": 2360,
+      "team": "LTU",
+      "name": "Rodolfo Díaz Silva",
+      "rawName": "Rodolfo Díaz Silva",
+      "number": 90,
+      "date": "2026-12-17",
+      "pitches": 64,
+      "decision": "G"
+    },
+    {
+      "gameNumber": 2360,
+      "team": "LTU",
+      "name": "Eldi Jines Velázquez Tamargo",
+      "rawName": "Eldi JINÉS Velázquez Tamargo",
+      "number": 26,
+      "date": "2026-12-17",
+      "pitches": 8,
+      "decision": ""
+    },
+    {
+      "gameNumber": 2360,
+      "team": "LTU",
+      "name": "Andier Reyes Maceo",
+      "rawName": "Andier Reyes Maceo",
+      "number": 92,
+      "date": "2026-12-17",
+      "pitches": 73,
+      "decision": ""
+    },
+    {
+      "gameNumber": 2360,
+      "team": "IND",
+      "name": "José Ernesto Pérez Morejón",
+      "rawName": "JOSE ERNESTO PEREZ MOREJON",
+      "number": 72,
+      "date": "2026-12-17",
+      "pitches": 28,
+      "decision": ""
+    },
+    {
+      "gameNumber": 2360,
+      "team": "IND",
+      "name": "Pavel Hernández Bruces",
+      "rawName": "PAVEL HERNANDEZ BRUCES",
+      "number": null,
+      "date": "2026-12-17",
+      "pitches": 29,
+      "decision": ""
+    },
+    {
+      "gameNumber": 2360,
+      "team": "IND",
+      "name": "Lee Andy Plumas Portomeñe",
+      "rawName": "LEE ANDY PLUMAS PORTOMEÑE",
+      "number": 3,
+      "date": "2026-12-17",
+      "pitches": 41,
+      "decision": ""
+    },
+    {
+      "gameNumber": 2360,
+      "team": "IND",
+      "name": "Remi García Escudero",
+      "rawName": "REMI GARCIA ESCUDERO",
+      "number": 95,
+      "date": "2026-12-17",
+      "pitches": 23,
+      "decision": ""
+    },
+    {
+      "gameNumber": 2360,
+      "team": "IND",
+      "name": "Carlos Manuel Cuesta Hondares",
+      "rawName": "CARLOS MANUEL CUESTA HONDARES",
+      "number": 30,
+      "date": "2026-12-17",
+      "pitches": 30,
+      "decision": "P"
+    },
+    {
+      "gameNumber": 2360,
+      "team": "IND",
+      "name": "Giandy Gutiérrez García",
+      "rawName": "GIANDY GUTIÉRREZ GARCÍA",
+      "number": 8,
+      "date": "2026-12-17",
+      "pitches": 11,
+      "decision": ""
+    }
+  ],
+  "probables": [
+    {
+      "game": 2361,
+      "team": "LTU",
+      "name": "Eliander Bravo Velázquez",
+      "reportedAt": "2026-12-17"
+    },
+    {
+      "game": 2361,
+      "team": "IND",
+      "name": "Reemberto Barreto Grave de Peralta",
+      "reportedAt": "2026-12-17"
+    }
+  ],
+  "checks": [
+    "26 H",
+    "6 E",
+    "27 outs per team",
+    "42/36 AB",
+    "2 HR LTU",
+    "13 BB",
+    "7 K"
+  ]
+}
