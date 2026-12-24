@@ -9,9 +9,9 @@ Datos públicos de la Serie 65 para Pelota Cubana Stats. Actualización determin
 
 ## Revisión tras la final de la Serie 65
 
-Los lunes, en hora de Miami, GitHub Actions revisa los acumulados individuales y colectivos a las 8:15 a. m., los PDF oficiales a las 9:15 a. m., las nóminas a las 10:15 a. m. y los desgloses estadísticos a las 11:15 a. m. Las consultas fallidas conservan los datos válidos hasta la próxima revisión. Se eliminaron los reintentos programados cada 15 minutos.
+Los lunes, en hora de Miami, GitHub Actions revisa los acumulados individuales y colectivos a las 8:15 a. m., los PDF oficiales a las 9:15 a. m. y los desgloses estadísticos a las 11:15 a. m. Las consultas fallidas conservan los datos válidos hasta la próxima revisión. Se eliminaron los reintentos programados cada 15 minutos.
 
-La revisión semanal usa `python update.py --stats-only` y coteja los acumulados con las planillas archivadas. Para consultar también el calendario, los resultados, las posiciones y los boxscores, abre **Actions → Actualizar Serie 65 → Run workflow** en `main` y marca `incluir_juegos`. Las notas y las selecciones de la jornada se ejecutan solo a mano. El historial de movimientos cubanos sigue con su programación independiente.
+La revisión semanal usa `python update.py --stats-only` y coteja los acumulados con las planillas archivadas. Para consultar también el calendario, los resultados, las posiciones y los boxscores, abre **Actions → Actualizar Serie 65 → Run workflow** en `main` y marca `incluir_juegos`. La actualización de nóminas y equipos, las notas de juego y las selecciones de la jornada solo se ejecutan manualmente. El historial de movimientos cubanos sigue con su programación independiente.
 
 La disponibilidad de la página oficial sigue siendo externa; los datos pendientes se muestran como tales y se reintentan. Pruebas antes de importar: `python -m unittest -v test_integrity.py`.
 

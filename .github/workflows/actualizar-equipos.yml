@@ -1,8 +1,5 @@
 name: Actualizar equipos Serie 65
 on:
-  schedule:
-    - cron: '15 10 * * 1'
-      timezone: America/New_York
   workflow_dispatch:
 permissions:
   contents: write
