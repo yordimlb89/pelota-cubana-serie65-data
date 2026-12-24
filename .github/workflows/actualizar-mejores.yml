@@ -1,14 +1,6 @@
 name: Actualizar mejores Serie 65
 on:
-  schedule:
-    - cron: '0 8 * * 1'
-      timezone: America/New_York
-  workflow_run:
-    workflows: ['Actualizar Serie 65']
-    types: [completed]
   workflow_dispatch:
-  push:
-    paths: ['.github/workflows/actualizar-mejores.yml']
 permissions:
   contents: read
 concurrency:

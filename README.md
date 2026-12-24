@@ -7,7 +7,13 @@ Datos públicos de la Serie 65 para Pelota Cubana Stats. Actualización determin
 
 `updateStatus.partial` y `snapshot.dataStatus` identifican consultas fallidas, equipos con datos anteriores, juegos pendientes y discrepancias. Un proceso parcial conserva los datos válidos y termina con error visible; no se declara completo solo porque pudo guardar un archivo. `teamUpdatedAt` conserva la fecha de recuperación de cada equipo. `merge.py` reemplaza bloques completos de un equipo y protege los más recientes, sin sumar acumulados ni conservar filas obsoletas de una misma tabla.
 
-Se mantienen las consultas de 20:00, 22:00 y 02:00 en America/New_York. Las revisiones de recuperación de 20:30, 22:30 y 02:30 se ejecutan si la última actualización quedó parcial. La disponibilidad de la página oficial sigue siendo externa; los datos pendientes se muestran como tales y se reintentan. Pruebas antes de importar: `python -m unittest -v test_integrity.py`.
+## Revisión tras la final de la Serie 65
+
+Los lunes, en hora de Miami, GitHub Actions revisa los acumulados individuales y colectivos a las 8:15 a. m., los PDF oficiales a las 9:15 a. m., las nóminas a las 10:15 a. m. y los desgloses estadísticos a las 11:15 a. m. Las consultas fallidas conservan los datos válidos hasta la próxima revisión. Se eliminaron los reintentos programados cada 15 minutos.
+
+La revisión semanal usa `python update.py --stats-only` y coteja los acumulados con las planillas archivadas. Para consultar también el calendario, los resultados, las posiciones y los boxscores, abre **Actions → Actualizar Serie 65 → Run workflow** en `main` y marca `incluir_juegos`. Las notas y las selecciones de la jornada se ejecutan solo a mano. El historial de movimientos cubanos sigue con su programación independiente.
+
+La disponibilidad de la página oficial sigue siendo externa; los datos pendientes se muestran como tales y se reintentan. Pruebas antes de importar: `python -m unittest -v test_integrity.py`.
 
 Revisión manual 2026-10-08: 32 juegos con resultado, 32 boxscores validados, cero diferencias en las siete estadísticas de bateo cotejadas. Recuperado el juego 27, Villa Clara 9–Mayabeque 6 (2026-10-07). Pérez Hemminges: 4 CI en Serie 65; el total previo de 97 se mantiene separado.
 

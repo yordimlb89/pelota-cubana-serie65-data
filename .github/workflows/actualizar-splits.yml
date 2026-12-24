@@ -1,13 +1,9 @@
 name: Actualizar splits Serie 65
 on:
   schedule:
-    - cron: '0 16,17 * * *'
-      timezone: America/New_York
-    - cron: '0 2,20,22 * * *'
+    - cron: '15 11 * * 1'
       timezone: America/New_York
   workflow_dispatch:
-  push:
-    paths: ['update_splits.py', '.github/workflows/actualizar-splits.yml']
 permissions:
   contents: write
 concurrency:

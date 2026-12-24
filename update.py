@@ -1,5 +1,5 @@
 """Deterministic Series 65 import. Run before publishing; no AI calls.
-Requires lxml. Each run rechecks the calendar, team totals and recent games.
+Requires lxml. Use --stats-only to refresh totals without fetching games or standings.
 Rejects other tournaments and incomplete team imports before replacing saved data.
 """
 import copy,signal,datetime,gzip,hashlib,json,os,pathlib,re,sys,time,unicodedata,urllib.request
@@ -9,6 +9,7 @@ from download_pool import download_batch,ATTEMPT_TIMEOUTS
 ROOT=pathlib.Path(__file__).resolve().parent; CACHE=pathlib.Path(os.environ.get('SERIE65_CACHE_DIR', str(ROOT/'.serie65-progress')));CACHE.mkdir(parents=True,exist_ok=True)
 BASE='https://www.beisbolcubano.cu/'; NOW=datetime.datetime.now(datetime.timezone.utc).isoformat()
 USE_CACHE='--cached' in sys.argv
+STATS_ONLY='--stats-only' in sys.argv
 CACHE_ROOT=CACHE
 STOP=False
 DEADLINE=time.monotonic()+75*60
@@ -19,7 +20,7 @@ def stop_requested(signum,frame):
 signal.signal(signal.SIGTERM,stop_requested)
 previous_path=ROOT/'data.json'
 previous_data={}
-for candidate in [previous_path,CACHE_ROOT/'checkpoint.json']:
+for candidate in ([previous_path] if STATS_ONLY else [previous_path,CACHE_ROOT/'checkpoint.json']):
  try:
   value=json.loads(candidate.read_text())
   if value.get('schema')==1 and value.get('snapshot',{}).get('edition')==65 and isinstance(value.get('reports'),dict) and value['snapshot'].get('updatedAt','')>=previous_data.get('snapshot',{}).get('updatedAt',''):previous_data=value
@@ -111,53 +112,60 @@ def load_calendar():
    games.append({'id':f'snb65-clasificatoria-{gid}','number':gid,'date':date,'away':codes[0],'home':codes[1],'awayName':TEAMS[codes[0]],'homeName':TEAMS[codes[1]],'score':[int(score[1]),int(score[2])] if score else None,'time':value if not score else '', 'venue':plain(a.xpath('./span[contains(@class,"sede")]')[0]),'reportId':uid('game:'+str(gid)) if score else None,'source':BASE+'estadisticas/BoxScore?idJuego='+str(gid)})
  assert len(games)>300 and len({g['id'] for g in games})==len(games)
  return games
-try:games=load_calendar()
-except Exception as exc:
- failed('calendar',exc)
- games=copy.deepcopy(previous_data.get('snapshot',{}).get('games',[]))
- if not games:raise
- for g in games:g['reportId']=uid('game:'+str(g['number'])) if g.get('score') is not None else None
-# Verified daily bulletin: explicit game numbers, team roles and final scores.
-# The official calendar may still show these completed games as 0-0.
-# Bulletin PARTE No 43 (dated by actual games, 2026-11-26), checked against
-# beisbolencuba.com/series/serie-nacional-beisbol-2026-2027/clasificatoria/resultados-26-de-noviembre-de-2026.html.
-# Never overwrite a conflicting score or team identity; flag it for review.
-reviewed_results={
- 317:('GTM','SSP',[5,1]), 322:('MTZ','IND',[0,7]),
- 323:('IJV','MAY',[8,3]), 324:('PRI','VCL',[10,9]),
- 329:('CFG','ART',[8,4]), 332:('PRI','VCL',[0,3]),
-}
-reviewed_results.update({321:('CFG','ART',[8,4]),325:('GTM','SSP',[3,5]),326:('SCU','CAV',[7,6]),335:('HOL','CMG',[10,6]),336:('GRA','LTU',[13,14])})
-reviewed_results.update({334:('SCU','CAV',[2,3]),337:('ART','CFG',[5,0]),338:('IND','MTZ',[1,8]),339:('MAY','IJV',[8,2]),340:('VCL','PRI',[3,4]),341:('SSP','GTM',[8,2]),342:('CAV','SCU',[19,3]),343:('CMG','HOL',[16,10]),344:('LTU','GRA',[7,4])})
-# PARTE No 46: printed 346-353 map to web IDs 345-352 by date and teams.
-reviewed_results.update({345:('ART','CFG',[5,12]),346:('IND','MTZ',[13,7]),347:('MAY','IJV',[11,4]),348:('VCL','PRI',[4,5]),349:('SSP','GTM',[11,0]),350:('CAV','SCU',[8,0]),351:('CMG','HOL',[5,4]),352:('LTU','GRA',[7,8])})
-reviewed_results.update({353:('IND','PRI',[3,0]),354:('MAY','CFG',[4,8]),355:('GRA','LTU',[6,16]),356:('CAV','HOL',[1,5])})
-# Parte 57: the postponed third game has a different printed and calendar number.
-parte57=json.loads((ROOT/'reviewed/parte-57.json').read_text())
-final57=parte57['boxscore']['game']
-assert (final57['number'],final57['date'],final57['away'],final57['home'],final57['score'])==(2360,'2026-12-17','LTU','IND',[11,5])
-validate_box(final57,parte57['boxscore']['report']['structured'])
-reviewed_results[2360]=('LTU','IND',[11,5])
-reviewed_dec1=set(range(353,357))
-reviewed_nov29=set(range(345,353))
-reviewed_nov28={334,337,338,339,340,341,342,343,344}
-reviewed_nov27={321,325,326,335,336}
-for game in games:
- reviewed=reviewed_results.get(game['number'])
- if reviewed is None:continue
- away,home,score=reviewed
- if (game['away'],game['home'])!=(away,home) or (game.get('score') is not None and game['score']!=score):
-  failed('reviewed-game-'+str(game['number']),ValueError('Teams or score conflict with verified bulletin'))
-  continue
- date='2026-12-01' if game['number'] in reviewed_dec1 else '2026-11-29' if game['number'] in reviewed_nov29 else '2026-11-28' if game['number'] in reviewed_nov28 else '2026-11-27' if game['number'] in reviewed_nov27 else '2026-11-26'
- source='Parte No 47 / 1 Dec 2026 (postseason)' if game['number'] in reviewed_dec1 else 'Parte No 46 / 29 Nov 2026 (printed 346-353=web345-352; matched by teams/date)' if game['number'] in reviewed_nov29 else 'Parte No 45 / 28 Nov 2026 (printed 343=official334,344=343,345=344)' if game['number'] in reviewed_nov28 else 'Parte No 44 / 27 Nov 2026' if game['number'] in reviewed_nov27 else 'Parte No 43 / 26 Nov 2026'
- if game['number']==2360:
-  date=final57['date']
-  source='Parte No 57 / 17 Dec 2026 (373 = 2360) · '+final57['source']
-  game.update(phase='postseason',time='13:30',decisions=final57['decisions'],teams=final57['teams'],innings='9.0',status='final',verifiedFinal=True)
- if game['number'] in reviewed_dec1:game['phase']='postseason'
- game.update(score=score[:],date=date,time='13:30' if game['number']==2360 else '',reportId=uid('game:'+str(game['number'])),reviewedResultSource=source)
+if STATS_ONLY:
+ # Use the committed archive only. A stale checkpoint must never replace a game.
+ games=copy.deepcopy(previous_data['snapshot']['games'])
+ assert games and previous_data['reports'], 'Missing saved Serie 65 archive'
+ reviewed_results={}
+else:
+ try:games=load_calendar()
+ except Exception as exc:
+  failed('calendar',exc)
+  games=copy.deepcopy(previous_data.get('snapshot',{}).get('games',[]))
+  if not games:raise
+  for g in games:g['reportId']=uid('game:'+str(g['number'])) if g.get('score') is not None else None
+ # Verified daily bulletin: explicit game numbers, team roles and final scores.
+ # The official calendar may still show these completed games as 0-0.
+ # Bulletin PARTE No 43 (dated by actual games, 2026-11-26), checked against
+ # beisbolencuba.com/series/serie-nacional-beisbol-2026-2027/clasificatoria/resultados-26-de-noviembre-de-2026.html.
+ # Never overwrite a conflicting score or team identity; flag it for review.
+ reviewed_results={
+  317:('GTM','SSP',[5,1]), 322:('MTZ','IND',[0,7]),
+  323:('IJV','MAY',[8,3]), 324:('PRI','VCL',[10,9]),
+  329:('CFG','ART',[8,4]), 332:('PRI','VCL',[0,3]),
+ }
+ reviewed_results.update({321:('CFG','ART',[8,4]),325:('GTM','SSP',[3,5]),326:('SCU','CAV',[7,6]),335:('HOL','CMG',[10,6]),336:('GRA','LTU',[13,14])})
+ reviewed_results.update({334:('SCU','CAV',[2,3]),337:('ART','CFG',[5,0]),338:('IND','MTZ',[1,8]),339:('MAY','IJV',[8,2]),340:('VCL','PRI',[3,4]),341:('SSP','GTM',[8,2]),342:('CAV','SCU',[19,3]),343:('CMG','HOL',[16,10]),344:('LTU','GRA',[7,4])})
+ # PARTE No 46: printed 346-353 map to web IDs 345-352 by date and teams.
+ reviewed_results.update({345:('ART','CFG',[5,12]),346:('IND','MTZ',[13,7]),347:('MAY','IJV',[11,4]),348:('VCL','PRI',[4,5]),349:('SSP','GTM',[11,0]),350:('CAV','SCU',[8,0]),351:('CMG','HOL',[5,4]),352:('LTU','GRA',[7,8])})
+ reviewed_results.update({353:('IND','PRI',[3,0]),354:('MAY','CFG',[4,8]),355:('GRA','LTU',[6,16]),356:('CAV','HOL',[1,5])})
+ # Parte 57: the postponed third game has a different printed and calendar number.
+ parte57=json.loads((ROOT/'reviewed/parte-57.json').read_text())
+ final57=parte57['boxscore']['game']
+ assert (final57['number'],final57['date'],final57['away'],final57['home'],final57['score'])==(2360,'2026-12-17','LTU','IND',[11,5])
+ validate_box(final57,parte57['boxscore']['report']['structured'])
+ reviewed_results[2360]=('LTU','IND',[11,5])
+ reviewed_dec1=set(range(353,357))
+ reviewed_nov29=set(range(345,353))
+ reviewed_nov28={334,337,338,339,340,341,342,343,344}
+ reviewed_nov27={321,325,326,335,336}
+ for game in games:
+  reviewed=reviewed_results.get(game['number'])
+  if reviewed is None:continue
+  away,home,score=reviewed
+  if (game['away'],game['home'])!=(away,home) or (game.get('score') is not None and game['score']!=score):
+   failed('reviewed-game-'+str(game['number']),ValueError('Teams or score conflict with verified bulletin'))
+   continue
+  date='2026-12-01' if game['number'] in reviewed_dec1 else '2026-11-29' if game['number'] in reviewed_nov29 else '2026-11-28' if game['number'] in reviewed_nov28 else '2026-11-27' if game['number'] in reviewed_nov27 else '2026-11-26'
+  source='Parte No 47 / 1 Dec 2026 (postseason)' if game['number'] in reviewed_dec1 else 'Parte No 46 / 29 Nov 2026 (printed 346-353=web345-352; matched by teams/date)' if game['number'] in reviewed_nov29 else 'Parte No 45 / 28 Nov 2026 (printed 343=official334,344=343,345=344)' if game['number'] in reviewed_nov28 else 'Parte No 44 / 27 Nov 2026' if game['number'] in reviewed_nov27 else 'Parte No 43 / 26 Nov 2026'
+  if game['number']==2360:
+   date=final57['date']
+   source='Parte No 57 / 17 Dec 2026 (373 = 2360) · '+final57['source']
+   game.update(phase='postseason',time='13:30',decisions=final57['decisions'],teams=final57['teams'],innings='9.0',status='final',verifiedFinal=True)
+  if game['number'] in reviewed_dec1:game['phase']='postseason'
+  game.update(score=score[:],date=date,time='13:30' if game['number']==2360 else '',reportId=uid('game:'+str(game['number'])),reviewedResultSource=source)
 jobs=[('team-'+code,'estadisticas/estadisticas?eq='+code+'&tipo=1&tab=0') for code in TEAMS]+[('standings','estadisticas/Posiciones.aspx'),('bat','estadisticas/estadisticas?eq=snb&tab=0&tipo=1')]
+if STATS_ONLY:jobs=[job for job in jobs if job[0]!='standings']
 docs={};individual=[];stale_teams=[]
 old_individual=previous_data.get('reports',{}).get(uid('individual'),{}).get('structured',[])
 for (key,path),doc,error in download_batch(lambda job: fetch(job[0],job[1],refresh=not USE_CACHE),jobs):
@@ -168,6 +176,7 @@ for (key,path),doc,error in download_batch(lambda job: fetch(job[0],job[1],refre
   if key.startswith('team-'):
    assert {'Bateo','Pitcheo','Defensa'}<=set(t['group'] for t in ts),f'Incomplete team: {key}'
    individual.extend(ts)
+  if STATS_ONLY and key=='bat':assert {'Bateo','Pitcheo','Defensa'}<=set(t['group'] for t in ts),'Incomplete collective statistics'
   docs[key]=doc
  except Exception as exc:
   failed(key,exc)
@@ -200,13 +209,14 @@ def box(g):
 boxes=[]
 # The downloads page is independently checked for the current competition.
 document_links=[]
-try:
- downloads=fetch('downloads','descargar_Info',refresh=not USE_CACHE)
- document_links=[{'title':plain(a),'url':a.get('href')} for a in downloads.xpath('//a[@href]') if '/BeisbolSN65/' in a.get('href','') and '.pdf' in a.get('href','').lower()]
- assert document_links,'Series 65 download references unavailable'
-except Exception as exc:
- failed('downloads',exc)
- document_links=next((s.get('documents',[]) for s in previous_data.get('sources',[]) if s.get('url')==BASE+'descargar_Info'),[])
+if not STATS_ONLY:
+ try:
+  downloads=fetch('downloads','descargar_Info',refresh=not USE_CACHE)
+  document_links=[{'title':plain(a),'url':a.get('href')} for a in downloads.xpath('//a[@href]') if '/BeisbolSN65/' in a.get('href','') and '.pdf' in a.get('href','').lower()]
+  assert document_links,'Series 65 download references unavailable'
+ except Exception as exc:
+  failed('downloads',exc)
+  document_links=next((s.get('documents',[]) for s in previous_data.get('sources',[]) if s.get('url')==BASE+'descargar_Info'),[])
 records=[];reports={}
 def add(key,title,kind,ts,game=None):
  rid=uid(key);entry={'id':rid,'category':'nacional','edition':'65','kind':kind,'phase':'Postemporada' if game and game.get('phase')=='postseason' else 'Clasificatoria','title':title,'pages':0,'updatedAt':NOW,'structured':True,'groups':list(dict.fromkeys(t['group'] for t in ts))}
@@ -220,16 +230,27 @@ for key,doc_key,title,kind in [('teams','bat','Estadísticas colectivas · Serie
   reports[uid(key)]=copy.deepcopy(previous_data['reports'][uid(key)])
   records.extend(copy.deepcopy([r for r in previous_data.get('records',[]) if r['id']==uid(key)]))
 # Keep every previously validated boxscore while fetching missing/recent games.
-for g in finished:
- rid=uid('game:'+str(g['number']))
- if rid in previous_data.get('reports',{}) and previous.get(g['id'],{}).get('score')==g['score']:
-  reports[rid]=copy.deepcopy(previous_data['reports'][rid])
-  records.extend(copy.deepcopy([r for r in previous_data.get('records',[]) if r['id']==rid]))
+if STATS_ONLY:
+ for record in previous_data['records']:
+  if record['kind']=='Juegos':
+   rid=record['id']
+   records.append(copy.deepcopy(record))
+   reports[rid]=copy.deepcopy(previous_data['reports'][rid])
+else:
+ for g in finished:
+  rid=uid('game:'+str(g['number']))
+  if rid in previous_data.get('reports',{}) and previous.get(g['id'],{}).get('score')==g['score']:
+   reports[rid]=copy.deepcopy(previous_data['reports'][rid])
+   records.extend(copy.deepcopy([r for r in previous_data.get('records',[]) if r['id']==rid]))
 
 people=sorted({r[0] for t in merged for r in t['rows']})
 players=[{'id':'p'+hashlib.sha256(('snb-person:'+norm(name)).encode()).hexdigest()[:20],'name':name,'sourceName':name,'refs':[uid('individual')]} for name in people]
 snapshot={'edition':65,'season':'2026–2027','updatedAt':NOW,'source':BASE+'general/calendario','supplementarySource':BASE+'descargar_Info','games':games,'teams':TEAMS,'completed':len(boxes),'players':len(players)}
 payload={'schema':1,'snapshot':snapshot,'records':records,'reports':reports,'players':players,'sources':[{'url':BASE+'general/calendario','checkedAt':NOW},{'url':BASE+'descargar_Info','checkedAt':NOW,'documents':document_links}]}
+if STATS_ONLY:
+ payload['sources']=copy.deepcopy(previous_data['sources'])
+ reports[uid('individual')]['source']=BASE+'estadisticas/estadisticas'
+ if 'bat' in docs:reports[uid('teams')]['source']=BASE+'estadisticas/estadisticas?eq=snb&tab=0&tipo=1'
 # General HTML cumulative tables include playoff appearances once postseason starts.
 payload['cumulativeScope']='regular-and-postseason' if any(g['number']>352 and g.get('score') is not None for g in games) else 'regular'
 if payload['cumulativeScope']=='regular-and-postseason':
@@ -251,10 +272,11 @@ def checkpoint(final=False):
  if stale_teams:reports[uid('individual')]['coverage']='Serie 65 · Se conservan los últimos datos válidos para: '+', '.join(stale_teams)+'. Los demás equipos se actualizaron en esta consulta. No sumar tablas acumuladas.'
  for report in reports.values():
   for t in report.get('structured',[]):assert all(len(r)==len(t['columns']) for r in t['rows'])
- atomic_json(ROOT/'data.json',payload)
- atomic_json(CACHE_ROOT/'checkpoint.json',payload)
-checkpoint()
-for game,result,error in download_batch(box,finished):
+ if not STATS_ONLY:
+  atomic_json(ROOT/'data.json',payload)
+  atomic_json(CACHE_ROOT/'checkpoint.json',payload)
+if not STATS_ONLY:checkpoint()
+for game,result,error in download_batch(box,[] if STATS_ONLY else finished):
  try:
   if error is not None and game.get('number')==2360 and game.get('reviewedResultSource') and not previous_data.get('reports',{}).get(final57['reportId']):
    failed(game['id']+'-refresh',error)
@@ -268,6 +290,10 @@ for game,result,error in download_batch(box,finished):
   boxes.append((g,ts))
  except Exception as exc:failed(game['id'],exc)
  checkpoint()
+if STATS_ONLY:
+ assert snapshot['games']==previous_data['snapshot']['games']
+ assert {r['id'] for r in records}==set(previous_data['reports']), 'Archive mismatch'
+ assert all(reports[r['id']]==previous_data['reports'][r['id']] for r in records if r['kind']=='Juegos')
 checkpoint(final=True)
 apply_audit(payload)
 atomic_json(ROOT/'data.json',payload)

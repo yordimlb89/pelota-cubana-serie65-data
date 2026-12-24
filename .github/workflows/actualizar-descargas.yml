@@ -1,21 +1,9 @@
 name: Actualizar descargas oficiales Serie 65
 on:
   schedule:
-    - cron: '0 16,17 * * *'
-      timezone: America/New_York
-    - cron: '0 2,20,22 * * *'
-      timezone: America/New_York
-    - cron: '30 2,20,22 * * *'
+    - cron: '15 9 * * 1'
       timezone: America/New_York
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/actualizar-descargas.yml'
-      - 'update_downloads.py'
-      - 'parse_connections.py'
-      - 'parse_extra.py'
-      - 'download_reports.json'
-      - 'test_downloads.py'
 permissions:
   contents: write
 concurrency:

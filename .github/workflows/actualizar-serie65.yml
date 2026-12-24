@@ -2,25 +2,15 @@ name: Actualizar Serie 65
 
 on:
   schedule:
-    - cron: '0 16,17 * * *'
-      timezone: America/New_York
-    - cron: '0 0,2,18,20,22 * * *'
-      timezone: America/New_York
-    # Recovery continues across midnight until the saved update is complete.
-    - cron: '*/15 * * * *'
+    - cron: '15 8 * * 1'
       timezone: America/New_York
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/actualizar-serie65.yml'
-      - 'update.py'
-      - 'download_pool.py'
-      - 'test_download_pool.py'
-      - 'audit.py'
-      - 'merge.py'
-      - 'test_integrity.py'
-      - 'requirements.txt'
-
+    inputs:
+      incluir_juegos:
+        description: 'Consultar también calendario, posiciones, resultados y boxscores'
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: write
 
@@ -62,17 +52,15 @@ jobs:
             serie65-v2-
 
       - name: Verificar controles de integridad
-        run: python -m unittest -v test_integrity.py test_download_pool.py
+        run: python -m unittest -v test_integrity.py test_download_pool.py test_stats_only.py
 
-      - name: Consultar fuentes y actualizar datos
+      - name: Revisar estadísticas oficiales de la Serie 65
+        env:
+          INCLUIR_JUEGOS: ${{ github.event_name == 'workflow_dispatch' && inputs.incluir_juegos }}
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" = "*/15 * * * *" ]; then
-            if python -c 'import json,sys;sys.exit(0 if not json.load(open("data.json")).get("updateStatus",{}).get("partial",True) else 1)'; then
-              echo "La última actualización está completa; no hace falta recuperación."
-              exit 0
-            fi
-          fi
-          timeout --signal=TERM --kill-after=30s 85m python -u update.py
+          args=(--stats-only)
+          if [ "$INCLUIR_JUEGOS" = "true" ]; then args=(); fi
+          timeout --signal=TERM --kill-after=30s 85m python -u update.py "${args[@]}"
 
       - name: Guardar progreso aunque falle la consulta
         if: always()
